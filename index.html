@@ -520,10 +520,14 @@ $('#ayi').innerHTML = $('#ayi2').innerHTML = AYI; $('#ayi2').className = 'sallan
 $('#eve').innerHTML = $('#eve2').innerHTML = EV; $('#tekrar').innerHTML = HOP; $('#lamba').innerHTML = LAMBA; $('#el').innerHTML = EL; $('#buyuk').innerHTML = DISLI;
 $('#eve').onclick = $('#eve2').onclick = eveDon;
 $('#tekrar').onclick = () => { if (G.soruSesi) { hareket(); de(...G.soruSesi); } };
-$('#basla').onclick = () => oyunBasla();
-$('#duraklar').onclick = e => { const b = e.target.closest('.durak'); if (b && !b.disabled && !$('#basla').disabled) oyunBasla(b.dataset.k); };
+// iPhone sesi yalnız dokunma anında açar: ilk dokunuşta sessiz bir parça çalınır, sonraki sesler serbest kalır
+let sesAcik = false; const SESSIZ = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YSADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
+function sesAc(){ if (sesAcik) return; sesAcik = true; calar.src = SESSIZ; calar.play().catch(() => { sesAcik = false; }); }
+$('#basla').onclick = () => { sesAc(); oyunBasla(); };
+$('#duraklar').onclick = e => { const b = e.target.closest('.durak'); if (b && !b.disabled && !$('#basla').disabled) { sesAc(); oyunBasla(b.dataset.k); } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) calar.pause(); else if (G.soruSesi && $('#oyun').classList.contains('acik')) hareket(); });
 document.addEventListener('contextmenu', e => e.preventDefault());
+for (const o of ['gesturestart', 'gesturechange']) document.addEventListener(o, e => e.preventDefault(), {passive: false});   // Safari'de iki parmakla büyütme
 
 /* ---------- büyükler için ---------- */
 let basili;

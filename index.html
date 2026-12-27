@@ -602,9 +602,9 @@ function anaCiz(){                  // duraklar aşağıdan yukarı kıvrılan y
 }
 addEventListener('resize', () => { if ($('#ana').classList.contains('acik')) anaCiz(); });
 function dilCiz(){ const b = $('#dil'); b.hidden = !ingilizceVar; b.innerHTML = TRB + GBB; b.children[DIL === 'en' ? 1 : 0].classList.add('sec'); b.setAttribute('aria-label', DIL === 'en' ? 'Sayılar İngilizce. Türkçeye geç' : 'Sayılar Türkçe. İngilizceye geç'); }
-$('#dil').onclick = () => {          // günlük oyun sayısı ve ayarlar iki dilde ortak, duraklar ayrı
-  const {gun, soru, hepsi} = P; DIL = DIL === 'en' ? 'tr' : 'en'; try { localStorage.setItem('sayi-yegen-dil', DIL); } catch (e) {}
-  ilerlemeOku(); Object.assign(P, {gun, soru, hepsi}); kaydet(); dilCiz(); anaCiz(); if (!$('#basla').disabled) { sesAc(); de('n1', 'n2', 'n3'); }
+$('#dil').onclick = () => {          // duraklar, yıldızlar ve açık duraklar ayrı; yalnız günlük oyun sayısı ve soru sayısı ortak
+  const {gun, soru} = P; DIL = DIL === 'en' ? 'tr' : 'en'; try { localStorage.setItem('sayi-yegen-dil', DIL); } catch (e) {}
+  ilerlemeOku(); Object.assign(P, {gun, soru}); kaydet(); dilCiz(); anaCiz(); if (!$('#basla').disabled) { sesAc(); de('n1', 'n2', 'n3'); }
 };
 function eveDon(){ J++; sus(); clearTimeout(G.bosta); G.sayilan = null; $('#el').style.display = 'none'; ekran('ana'); anaCiz(); }
 $('#ayi').innerHTML = AYI; $('#ayi2').innerHTML = AYISEVINC; $('#gunes').innerHTML = GUNES; $('.bulut').innerHTML = BULUT; $('#ayi2').className = 'sallan';
@@ -630,7 +630,7 @@ function panel(){
   <p>Bugün ${g} oyun bitti. En iyisi günde 1-2 oyun ve yanında bir büyük. Oyundan sonra aynı soruyu fındıkla ya da parmakla sorun.</p>
   <table><tr><th>Durak</th><th>İlk denemede doğru</th><th>Durum</th></tr>${D.map(x => { const d = P.d[x.k]; return `<tr><td>${x.ad}</td><td>${d.gor ? d.dogru + ' / ' + d.gor : '-'}</td><td>${d.ogr ? 'Öğrendi' : d.gor ? 'Çalışıyor' : 'Başlamadı'}</td></tr>`; }).join('')}</table>
   <div class="sira">Bir oyunda soru: ${[5, 8, 12].map(n => `<button class="dg ${P.soru === n ? 'sec' : ''}" data-n="${n}">${n}</button>`).join('')}</div>
-  <div class="sira"><button class="dg ${P.hepsi ? 'sec' : ''}" id="ph">Bütün durakları aç${P.hepsi ? ' (açık)' : ''}</button><button class="dg" id="ps">İlerlemeyi sil</button></div>
+  <div class="sira"><button class="dg ${P.hepsi ? 'sec' : ''}" id="ph">Bütün durakları aç${P.hepsi ? ' (açık)' : ''}</button><button class="dg" id="ps">${ingilizceVar ? (DIL === 'en' ? 'İngilizce ilerlemeyi sil' : 'Türkçe ilerlemeyi sil') : 'İlerlemeyi sil'}</button></div>
   <p>İlerleme yalnız bu cihazda durur, hiçbir yere gönderilmez.</p>`;
   $('#pk').onclick = eveDon;
   $('#panel').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { P.soru = +b.dataset.n; kaydet(); panel(); });
